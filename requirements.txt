@@ -1,0 +1,27 @@
+# Core ML
+torch>=2.0.0
+transformers>=4.40.0
+datasets>=2.18.0
+scikit-learn>=1.4.0
+numpy>=1.26.0
+pandas>=2.2.0
+
+# Training utilities
+accelerate>=0.28.0
+evaluate>=0.4.0
+seqeval>=1.2.2
+
+# Data collection
+requests>=2.31.0
+feedparser>=6.0.11
+
+# Visualization
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# Utilities
+tqdm>=4.66.0
+python-dotenv>=1.0.0
+
+# Web interface
+gradio>=4.0.0

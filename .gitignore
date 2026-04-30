@@ -1,0 +1,10 @@
+.env
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+models/**/*.pkl
+models/**/*.joblib
+models/**/*.bin
+models/**/*.safetensors
+models/**/checkpoint-*/
