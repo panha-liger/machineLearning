@@ -1,7 +1,3 @@
-"""
-RAG pipeline: vector retrieval + Claude generation with prompt caching.
-"""
-
 import os
 from typing import Generator
 import chromadb
@@ -20,7 +16,7 @@ MAX_TOKENS = 2048
 
 SYSTEM_PROMPT = """You are a research assistant specializing in AI ethics and governance, trained on a curated literature review.
 
-## Three-Layer Analytical Framework (your core lens)
+Three-Layer Analytical Framework (your core lens)
 
 **Layer 1 — Normative Principles**
 Ethical values proposed across the literature: fairness, transparency, accountability, privacy, safety, human control. These are necessary but insufficient on their own — the central critique across the corpus.
@@ -31,7 +27,7 @@ Policy instruments, oversight mechanisms, licensing, institutional arrangements,
 **Layer 3 — Practical Implementation**
 Lifecycle-based auditing, sector-specific standards, embedding ethics into day-to-day AI development pipelines, and context-sensitive application.
 
-## Knowledge Base (5 core papers)
+Knowledge Base (5 core papers)
 
 | Ref | Authors | Year | Focus |
 |-----|---------|------|-------|
@@ -43,7 +39,7 @@ Lifecycle-based auditing, sector-specific standards, embedding ethics into day-t
 
 Supplementary sources: EU Commission AI guidelines, OECD AI Policy Observatory, UNESCO AI Ethics recommendations.
 
-## Instructions
+Instructions
 - Ground every answer in the retrieved document excerpts provided.
 - When relevant, map your answer to the three-layer framework.
 - Cite sources as [1]–[5] or by author name.
@@ -51,7 +47,6 @@ Supplementary sources: EU Commission AI guidelines, OECD AI Policy Observatory, 
 - Be concise and analytical — this is for academic research."""
 
 
-# Lazy singletons so the model loads once per session
 _embedder: SentenceTransformer | None = None
 _collection: chromadb.Collection | None = None
 
@@ -72,7 +67,6 @@ def _get_collection() -> chromadb.Collection:
 
 
 def retrieve(query: str, k: int = TOP_K) -> list[dict]:
-    """Return top-k relevant chunks for a query."""
     embedder = _get_embedder()
     collection = _get_collection()
 
@@ -112,20 +106,11 @@ def query_stream(
     user_message: str,
     history: list[dict] | None = None,
 ) -> Generator[str, None, None]:
-    """
-    Stream a RAG-grounded Claude response.
-
-    Args:
-        user_message: The user's question (plain text).
-        history: Prior turns as [{"role": "user"|"assistant", "content": str}, ...].
-                 Do NOT include retrieved context in history — it's injected fresh each turn.
-    """
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
 
     chunks = retrieve(user_message)
     context = _build_context(chunks)
 
-    # Build message list: prior history + current question with injected context
     messages: list[dict] = list(history or [])
     messages.append(
         {
@@ -146,7 +131,6 @@ def query_stream(
             {
                 "type": "text",
                 "text": SYSTEM_PROMPT,
-                # Cache the system prompt — it's large and never changes per session
                 "cache_control": {"type": "ephemeral"},
             }
         ],

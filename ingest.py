@@ -1,10 +1,3 @@
-"""
-Ingest PDF papers into ChromaDB vector store.
-Run this once after adding PDFs to the papers/ directory.
-
-Usage: python ingest.py
-"""
-
 import os
 import hashlib
 import pdfplumber
@@ -14,8 +7,8 @@ from sentence_transformers import SentenceTransformer
 PAPERS_DIR = "papers"
 CHROMA_DIR = "chroma_db"
 COLLECTION_NAME = "ethical_ai_docs"
-CHUNK_SIZE = 400   # words per chunk
-CHUNK_OVERLAP = 60 # overlapping words between chunks
+CHUNK_SIZE = 400
+CHUNK_OVERLAP = 60
 EMBED_MODEL = "all-MiniLM-L6-v2"
 
 
@@ -35,7 +28,7 @@ def chunk_text(text: str) -> list[str]:
     step = CHUNK_SIZE - CHUNK_OVERLAP
     for i in range(0, len(words), step):
         chunk = " ".join(words[i : i + CHUNK_SIZE])
-        if len(chunk.strip()) > 50:  # skip tiny trailing chunks
+        if len(chunk.strip()) > 50:
             chunks.append(chunk)
     return chunks
 
@@ -49,11 +42,9 @@ def ingest():
 
     print(f"Found {len(pdf_files)} PDF(s): {', '.join(pdf_files)}")
 
-    # Load embedding model
     print(f"\nLoading embedding model '{EMBED_MODEL}'...")
     model = SentenceTransformer(EMBED_MODEL)
 
-    # Set up ChromaDB (persistent)
     db = chromadb.PersistentClient(path=CHROMA_DIR)
     try:
         db.delete_collection(COLLECTION_NAME)
@@ -82,11 +73,9 @@ def ingest():
             all_ids.append(uid)
             all_meta.append({"source": pdf_file, "chunk_index": i})
 
-    # Embed all chunks
     print(f"\nEmbedding {len(all_texts)} chunks (this may take a minute)...")
     embeddings = model.encode(all_texts, show_progress_bar=True, batch_size=32)
 
-    # Store in ChromaDB in batches of 500
     batch = 500
     for start in range(0, len(all_texts), batch):
         collection.add(

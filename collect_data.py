@@ -1,20 +1,3 @@
-"""
-Collect training data from two internet sources:
-  1. Hendrycks ETHICS dataset (HuggingFace) — 130K+ labeled ethical scenarios
-  2. arXiv AI ethics paper abstracts (supplementary, labeled as 'ethics_general')
-
-Output: data/ethics_dataset.csv  (columns: text, label, label_name, source)
-
-Label mapping:
-  0 → commonsense
-  1 → deontology
-  2 → justice
-  3 → utilitarianism
-  4 → virtue
-
-Usage: python collect_data.py
-"""
-
 import os
 import time
 import requests
@@ -96,14 +79,14 @@ def scrape_arxiv_abstracts() -> pd.DataFrame:
             rows.append(
                 {
                     "text": abstract,
-                    "label": -1,          # unlabeled — filtered out before training
+                    "label": -1,
                     "label_name": "ethics_general",
                     "source": "arxiv",
                 }
             )
 
         print(f"    → fetched {len(rows)} abstracts so far (offset {start + batch})")
-        time.sleep(1)  # be polite to arXiv
+        time.sleep(1)
 
     return pd.DataFrame(rows)
 
@@ -122,7 +105,6 @@ def main():
     print("\n=== Step 3: Combining and saving ===")
     df = pd.concat([df_ethics, df_arxiv], ignore_index=True)
 
-    # Quick sanity stats
     print("\nLabel distribution (labeled rows only):")
     labeled = df[df["label"] >= 0]
     for name, grp in labeled.groupby("label_name"):

@@ -1,12 +1,3 @@
-"""
-Fine-tune DistilBERT on the Hendrycks ETHICS dataset for 5-class classification.
-
-Labels: 0=commonsense  1=deontology  2=justice  3=utilitarianism  4=virtue
-
-Usage: python train.py
-Output: models/ethics_classifier/   (HuggingFace model directory)
-"""
-
 import os
 import numpy as np
 import pandas as pd
@@ -22,27 +13,26 @@ from transformers import (
 )
 import evaluate
 
-DATA_FILE = "data/ethics_dataset_small.csv"  # 10k-row sample, safe for 8GB RAM
+DATA_FILE = "data/ethics_dataset_small.csv"
 MODEL_DIR = "models/ethics_classifier"
 BASE_MODEL = "distilbert-base-uncased"
 
 LABEL_NAMES = ["commonsense", "deontology", "justice", "utilitarianism", "virtue"]
 NUM_LABELS = len(LABEL_NAMES)
 
-MAX_LENGTH = 128   # reduced from 256 to cut memory ~2x
-BATCH_SIZE = 8     # reduced from 32 for 8GB RAM
-NUM_EPOCHS = 3     # 3 is enough for this dataset size
+MAX_LENGTH = 128
+BATCH_SIZE = 8
+NUM_EPOCHS = 3
 LEARNING_RATE = 2e-5
 WEIGHT_DECAY = 0.01
 WARMUP_RATIO = 0.1
 TEST_SIZE = 0.15
-VAL_SIZE = 0.10  # fraction of training set used for validation
+VAL_SIZE = 0.10
 
 
 def load_and_split(path: str) -> DatasetDict:
     df = pd.read_csv(path)
 
-    # Keep only labeled rows (arXiv abstracts have label=-1)
     df = df[df["label"] >= 0].copy()
     df = df[["text", "label"]].dropna()
     df["label"] = df["label"].astype(int)
@@ -53,11 +43,9 @@ def load_and_split(path: str) -> DatasetDict:
         n = (df["label"] == lbl).sum()
         print(f"  {lbl} {name:20s}: {n:>7,}")
 
-    # Train / test split (stratified)
     train_df, test_df = train_test_split(
         df, test_size=TEST_SIZE, random_state=42, stratify=df["label"]
     )
-    # Validation from train
     train_df, val_df = train_test_split(
         train_df, test_size=VAL_SIZE, random_state=42, stratify=train_df["label"]
     )
@@ -129,7 +117,7 @@ def main():
         greater_is_better=True,
         logging_steps=100,
         report_to="none",
-        fp16=False,       # set True if you have a CUDA GPU
+        fp16=False,
     )
 
     trainer = Trainer(

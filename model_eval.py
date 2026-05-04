@@ -1,14 +1,3 @@
-"""
-Evaluate the trained ethics classifier on the held-out test set.
-
-Outputs:
-  - Classification report (per-class precision/recall/F1)
-  - Confusion matrix plot → results/confusion_matrix.png
-  - Per-class accuracy bar chart → results/per_class_accuracy.png
-
-Usage: python evaluate.py
-"""
-
 import os
 import json
 import numpy as np
@@ -135,13 +124,11 @@ def main():
 
     report_dict = classification_report(labels, preds, target_names=LABEL_NAMES, output_dict=True)
 
-    # Save report to JSON
     report_path = os.path.join(RESULTS_DIR, "classification_report.json")
     with open(report_path, "w") as f:
         json.dump(report_dict, f, indent=2)
     print(f"Saved report → {report_path}")
 
-    # Plots
     plot_confusion_matrix(labels, preds, os.path.join(RESULTS_DIR, "confusion_matrix.png"))
     plot_per_class_f1(report_dict, os.path.join(RESULTS_DIR, "per_class_f1.png"))
 

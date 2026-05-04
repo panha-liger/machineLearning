@@ -1,8 +1,3 @@
-"""
-Ethics Classifier — Web Interface
-Run with: python web_app.py
-"""
-
 import numpy as np
 import torch
 import gradio as gr
@@ -57,7 +52,7 @@ def predict(text: str):
 
 with gr.Blocks(title="Ethics Classifier", theme=gr.themes.Soft()) as demo:
     gr.Markdown("""
-# 🧠 Ethical AI Classifier
+🧠 Ethical AI Classifier
 **ITM-390 Machine Learning · AUPP**
 
 Type any statement about ethics or AI and the model will classify it into one of five ethical philosophy categories.
@@ -78,7 +73,7 @@ Type any statement about ethics or AI and the model will classify it into one of
 
     gr.Markdown("""
 ---
-### Categories
+Categories
 | Category | Description |
 |---|---|
 | **Commonsense** | Everyday moral intuitions |
